@@ -104,10 +104,10 @@ export function Text({ variant = 'body', color, weight, children, style, center,
   };
 
   // The caller's style wins — except that Nastaliq keeps its minimum line height.
-  const merged = StyleSheet.flatten([textStyle, style]) as TextStyle;
-  if (urduFace) {
-    merged.lineHeight = urduLineHeight(merged.fontSize ?? scale.fontSize, merged.lineHeight);
-  }
+  const flat = StyleSheet.flatten([textStyle, style]) as TextStyle;
+  const merged: TextStyle = urduFace
+    ? { ...flat, lineHeight: urduLineHeight(flat.fontSize ?? scale.fontSize, flat.lineHeight) }
+    : flat;
 
   return (
     <RNText

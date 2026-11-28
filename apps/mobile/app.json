@@ -28,7 +28,11 @@
       "expo-splash-screen",
       "expo-localization",
       "expo-status-bar",
-      "expo-image"
+      "expo-image",
+      "expo-audio",
+      "expo-sharing",
+      "expo-web-browser",
+      "expo-asset"
     ]
   }
 }
