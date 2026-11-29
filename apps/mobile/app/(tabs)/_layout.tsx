@@ -14,7 +14,7 @@ const TAB_TO_ROUTE: Record<TabKey, string> = { home: 'index', wallet: 'wallet', 
 
 // Custom tab bar — GLASS-SPEC §4 (NAV option 1): the floating glass pill with
 // the voice orb in the middle. The old docked AIBar is gone; the orb replaces it.
-function CustomTabBar({ state, navigation }: CustomTabBarProps) {
+function CustomTabBar({ state, emitter, navigateToTab }: CustomTabBarProps) {
   const activeRouteName = state.routes[state.index]?.name ?? 'index';
   const active = ROUTE_TO_TAB[activeRouteName] ?? 'home';
 
@@ -22,8 +22,9 @@ function CustomTabBar({ state, navigation }: CustomTabBarProps) {
     const routeName = TAB_TO_ROUTE[key];
     const route = state.routes.find((r) => r.name === routeName);
     if (!route) return;
-    const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-    if (!event.defaultPrevented) navigation.navigate(route.name);
+    // SDK 58 tab bars get `emitter` + `navigateToTab(routeKey)` instead of `navigation`.
+    const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+    if (!event.defaultPrevented) navigateToTab(route.key);
   };
 
   // The nav orb (§3): on Home it toggles the hands-free loop through orbBus.

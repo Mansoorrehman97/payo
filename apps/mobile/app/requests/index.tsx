@@ -118,7 +118,7 @@ export default function Requests() {
       <ScrollView
         style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={isFetching} onRefresh={refetch} tintColor={c.ink2} />}
+        refreshControl={<RefreshControl refreshing={isFetching} onRefresh={() => { refetch(); }}tintColor={c.ink2} />}
         contentContainerStyle={{ gap: space.m, paddingBottom: space.l }}
       >
         {approvalItems.length ? <CardView card={approvalsCard as unknown as ChatCard} /> : null}

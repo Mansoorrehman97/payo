@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, View,
+  type ScrollViewInstance,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useFocusEffect } from 'expo-router';
@@ -92,7 +93,7 @@ export default function Home() {
   // The greet face is one screen tall by design (B11); a stale offset (the
   // keyboard shrinking the sheet, a tab re-focus) must never hide the hint row
   // under the greeting, so it snaps back to the top whenever it is shown.
-  const greetRef = useRef<ScrollView>(null);
+  const greetRef = useRef<ScrollViewInstance>(null);
 
   // Entrance choreography, once per mount (spec §3). The greeting words go
   // first, the sheet settles behind the last word, then the rows cascade.
@@ -231,7 +232,7 @@ export default function Home() {
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={[{ paddingTop: space.s, gap: space.s }, contentPadding]}
             renderItem={({ item }) => <Bubble message={item} onChipTap={sendText} onAppendLocal={appendLocal} />}
-            ListFooterComponent={status === 'thinking' ? <ThinkingBubble /> : null}
+            ListFooterComponent={status === 'thinking' ? <ThinkingBubble /> : undefined}
           />
         ) : state === 'listening' ? (
           // B2: the hero orb with rings, the amber cue, the big line, the
