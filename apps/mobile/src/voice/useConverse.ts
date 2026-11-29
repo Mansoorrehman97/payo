@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Platform } from 'react-native';
 import { createAudioPlayer, setAudioModeAsync, AudioPlayer } from 'expo-audio';
 import { useDispatch, useSelector } from 'react-redux';
 import { signedOut } from '../store/authSlice';
@@ -180,8 +181,10 @@ export function useConverse(opts?: ConverseOptions) {
     let formData: FormData | undefined;
     if (opts.audioUri) {
       formData = new FormData();
-      // @ts-expect-error RN FormData file object
-      formData.append('audio', { uri: opts.audioUri, name: 'clip.m4a', type: 'audio/m4a' });
+      if (Platform.OS !== 'web') {
+        // @ts-expect-error RN FormData file object
+        formData.append('audio', { uri: opts.audioUri, name: 'clip.m4a', type: 'audio/m4a' });
+      }
       formData.append('language', i18n.language);
       if (sessionId.current) formData.append('sessionId', sessionId.current);
     } else {
@@ -189,6 +192,29 @@ export function useConverse(opts?: ConverseOptions) {
       body = JSON.stringify({ text: opts.text, language: i18n.language, sessionId: sessionId.current ?? undefined });
     }
 
+    // In a browser the recording is a blob: URL, and a { uri } object can't go in
+    // FormData (it is sent as the string "[object Object]", which the server rejects
+    // with 422). Fetch the real Blob first, then upload it.
+    if (opts.audioUri && Platform.OS === 'web' && formData) {
+      const fd = formData;
+      fetch(opts.audioUri)
+        .then((r) => r.blob())
+        .then((blob) => {
+          const ext = blob.type.includes('webm') ? 'webm' : blob.type.includes('ogg') ? 'ogg' : 'm4a';
+          fd.append('audio', blob, `clip.${ext}`);
+          send();
+        })
+        .catch(() => {
+          append({ id: mid(), role: 'error', text: i18n.t('voice.networkError'), cards: [] });
+          setStatus('idle');
+          optsRef.current?.onError?.();
+          inFlightGate.release();
+        });
+      return;
+    }
+    send();
+
+    function send() {
     postSse(`${aiUrl()}/converse`, {
       headers, body, formData,
       onEvent: (e) => {
@@ -239,6 +265,7 @@ export function useConverse(opts?: ConverseOptions) {
         inFlightGate.release();
       },
     });
+    }
   };
 
   const sendText = (text: string) => run({ text, userBubble: text });

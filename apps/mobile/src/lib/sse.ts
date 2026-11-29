@@ -60,6 +60,12 @@ export function postSse(url: string, opts: PostSseOptions): { abort: () => void 
   for (const [k, v] of Object.entries(opts.headers ?? {})) xhr.setRequestHeader(k, v);
   xhr.onprogress = pump;
   xhr.onload = () => {
+    // A rejected request (e.g. 422 for a malformed upload) carries no SSE events.
+    // Report it as an error, or callers waiting for an event wait forever.
+    if (xhr.status >= 400) {
+      opts.onError?.(`HTTP ${xhr.status}`);
+      return;
+    }
     pump();
     // flush a final block that may lack the trailing blank line
     if (buffer.trim()) {
